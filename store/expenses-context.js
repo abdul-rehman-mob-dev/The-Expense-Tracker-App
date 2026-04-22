@@ -3,6 +3,7 @@ import { createContext, useReducer } from "react";
 export const ExpensesContext = createContext({
   expenses: [],
   addExpense: ({ description, amount, date }) => {},
+  setExpenses: (expenses) => {},
   deleteExpense: (id) => {},
   updateExpense: (id, { description, amount, date }) => {},
 });
@@ -12,6 +13,9 @@ function expensesReducer(state, action) {
     case "ADD":
       const id = new Date().toString() + Math.random().toString();
       return [{ ...action.payload, id: id }, ...state];
+    case "SET":
+      const inverted = action.payload.reverse();
+      return inverted;
     case "DELETE":
       return state.filter((expense) => expense.id !== action.payload);
     case "UPDATE":
@@ -35,6 +39,10 @@ function ExpensesContextProvider({ children }) {
     dispatch({ type: "ADD", payload: expenseData });
   }
 
+  function setExpenses(expenses) {
+    dispatch({ type: "SET", payload: expenses });
+  }
+
   function deleteExpense(id) {
     dispatch({ type: "DELETE", payload: id });
   }
@@ -46,6 +54,7 @@ function ExpensesContextProvider({ children }) {
   // Yahan 'updateExpense' zaroor hona chahiye
   const value = {
     expenses: expensesState,
+    setExpenses: setExpenses,
     addExpense: addExpense,
     deleteExpense: deleteExpense,
     updateExpense: updateExpense,
